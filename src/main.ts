@@ -2,6 +2,7 @@ import '@fontsource-variable/schibsted-grotesk';
 import './style.css';
 import './controls.css';
 import './panels.css';
+import './phone.css';
 import { chosen } from './catalog.ts';
 import { loadEvent, momentAt } from './event.ts';
 import { createControls, showPlayer } from './ui/controls.ts';
