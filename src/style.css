@@ -1,0 +1,46 @@
+:root {
+	color-scheme: dark;
+	--night: #04060c;
+	--text: #eef1f7;
+	--soft: #a9b4c8;
+	--line: rgb(158 180 214/.28);
+	--wave: #ffb86b;
+	--data: #bed2f0;
+}
+
+* {
+	box-sizing: border-box;
+	margin: 0;
+}
+
+[hidden] {
+	display: none !important;
+}
+
+html,body {
+	height: 100%;
+}
+
+body {
+	background: var(--night);
+	color: var(--text);
+	font: 450 16px/1.45 'Schibsted Grotesk Variable',system-ui,sans-serif;
+	overflow: hidden;
+}
+
+header {
+	padding: clamp(16px,2.4vw,34px);
+}
+
+h1 {
+	font-size: clamp(30px,4.2vw,58px);
+	font-weight: 760;
+	letter-spacing: -.035em;
+	line-height: 1;
+}
+
+h1+p {
+	margin-top: 8px;
+	max-width: 34ch;
+	color: var(--soft);
+}
