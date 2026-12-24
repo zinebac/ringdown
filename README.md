@@ -2,7 +2,11 @@
 
 Real black hole mergers, replayed in the browser from the detectors' own recordings.
 
+[![Two black holes with glowing gas, bending the light of the Milky Way behind them](public/preview.jpg)](https://ringdown-steel.vercel.app)
+
 **[Watch it live](https://ringdown-steel.vercel.app)**
+
+The picture is from the site. Its glowing gas is an illustration, as explained [below](#what-is-approximate).
 
 | Merger | Why it matters | Agreement with the recording | Signal above noise, here / published |
 |---|---|---|---|
