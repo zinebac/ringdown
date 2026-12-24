@@ -103,6 +103,23 @@ button {
 	cursor: pointer;
 }
 
+nav {
+	display: flex;
+	gap: 22px;
+	margin-top: 2px;
+}
+
+nav button {
+	text-decoration: underline;
+	text-decoration-color: rgb(158 180 214/.5);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 6px;
+}
+
+nav button:hover {
+	text-decoration-color: currentColor;
+}
+
 .now {
 	display: flex;
 	justify-content: space-between;

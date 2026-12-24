@@ -1,1 +1,28 @@
+import { describePage, type Entry } from '../catalog.ts';
+import type { MergerEvent } from '../event.ts';
+import { listMergers } from './chooser.ts';
+import { listFacts } from './facts.ts';
+
 export const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+
+// The words that are known before anything has loaded.
+export function introduce(entry: Entry): void {
+	document.title = `${entry.name}, a real black hole merger`;
+	byId('name').textContent = entry.name;
+	byId('line').textContent = describePage(entry);
+	byId('mergers').innerHTML = listMergers(entry);
+	openPanel('choose');
+	openPanel('data');
+}
+
+export function listData(event: MergerEvent): void {
+	byId('facts').innerHTML = listFacts(event);
+	byId<HTMLAnchorElement>('source').href = event.source;
+}
+
+function openPanel(name: string): void {
+	const panel = byId<HTMLDialogElement>(`${name}-panel`);
+	byId(name).onclick = () => panel.showModal();
+	// A click beside the panel closes it.
+	panel.addEventListener('click', ({ target }) => target === panel && panel.close());
+}

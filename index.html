@@ -3,8 +3,8 @@
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>GW150914, a real black hole merger</title>
-		<meta name="description" content="Watch and hear a real black hole merger, drawn from the public recording of the detectors." />
+		<title>Real black hole mergers, replayed from their recordings</title>
+		<meta name="description" content="Watch and hear real black hole mergers, drawn from the public recordings of the detectors." />
 		<meta name="theme-color" content="#04060c" />
 		<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2304060c'/%3E%3Cpath d='M3 16q3-5 6 0t5 0 4-9 4 16 3-7h4' fill='none' stroke='%23ffb86b' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
 	</head>
@@ -12,8 +12,12 @@
 		<canvas id="view" tabindex="0" role="application" aria-label="Two black holes bending the starlight behind them. Arrow keys look around, plus and minus move closer or away."></canvas>
 		<header>
 			<div>
-				<h1>GW150914</h1>
-				<p>The first gravitational wave ever detected, on 14 September 2015.</p>
+				<h1 id="name"></h1>
+				<p id="line"></p>
+				<nav>
+					<button id="choose" aria-haspopup="dialog">Other mergers</button>
+					<button id="data" aria-haspopup="dialog">The data</button>
+				</nav>
 			</div>
 			<div class="looks">
 				<div class="extras">
@@ -49,6 +53,19 @@
 				</div>
 			</div>
 		</footer>
+		<dialog id="choose-panel" aria-labelledby="choose-title">
+			<form method="dialog"><h2 id="choose-title">Real mergers, to scale</h2><button>Close</button></form>
+			<ul id="mergers"></ul>
+		</dialog>
+		<dialog id="data-panel" aria-labelledby="data-title">
+			<form method="dialog"><h2 id="data-title">The data</h2><button>Close</button></form>
+			<dl id="facts"></dl>
+			<h3>What is real</h3>
+			<p>The recording is the detectors’ public one, divided by its noise. The prediction is a wave from general relativity, computed for the published masses and laid over the recording. The angle and speed of the holes come from that wave, their distance from Kepler’s law with its first relativistic correction.</p>
+			<h3>What is approximate</h3>
+			<p>Light around a single hole follows the exact equation; around two, their pulls are added up. Distance has no exact meaning in the last instant, so the final fall is an illustration, and the last hole is drawn without its spin. The sky behind the holes is our own, as seen from Earth: photographed glow and 61,000 measured stars. The merger’s real surroundings are too far away to see. Quiet signals agree less with the prediction, because noise hides them.</p>
+			<p><a id="source">Published values</a> and recordings: Gravitational Wave Open Science Center. Milky Way photograph: ESO/S. Brunier, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, stars smoothed out. Star positions: <a href="https://github.com/astronexus/HYG-Database">HYG database</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+		</dialog>
 		<script type="module" src="/src/main.ts"></script>
 	</body>
 </html>

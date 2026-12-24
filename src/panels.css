@@ -1,0 +1,144 @@
+dialog {
+	width: min(680px,calc(100vw - 24px));
+	max-height: min(86dvh,860px);
+	margin: auto;
+	padding: 0 24px 24px;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	background: #0a0e18;
+	color: var(--text);
+}
+
+dialog::backdrop {
+	background: rgb(2 3 7/.72);
+}
+
+dialog form {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	position: sticky;
+	top: 0;
+	margin-bottom: 6px;
+	padding: 16px 0 8px;
+	background: inherit;
+}
+
+h2 {
+	font-size: 26px;
+	font-weight: 700;
+	letter-spacing: -.02em;
+}
+
+h3 {
+	margin: 22px 0 6px;
+	font-size: 17px;
+}
+
+dialog button {
+	padding: 0 8px;
+	margin-right: -8px;
+	color: var(--data);
+}
+
+dialog p {
+	max-width: 66ch;
+	color: var(--soft);
+}
+
+dialog p+p {
+	margin-top: 16px;
+}
+
+dialog p a {
+	color: var(--data);
+}
+
+#mergers {
+	padding: 0;
+	list-style: none;
+}
+
+#mergers a {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+	padding: 6px 12px;
+	border-top: 1px solid var(--line);
+	color: inherit;
+	text-decoration: none;
+}
+
+#mergers a:hover,#mergers [aria-current] {
+	background: rgb(158 180 214/.1);
+}
+
+#mergers svg {
+	flex: none;
+	width: 144px;
+}
+
+#mergers circle {
+	fill: #000;
+	stroke: var(--wave);
+	stroke-width: 1.5;
+}
+
+#mergers b {
+	display: block;
+	font-size: 19px;
+}
+
+#mergers small {
+	display: block;
+	color: var(--soft);
+	font-size: 14px;
+}
+
+#facts {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 6px 22px;
+}
+
+#facts dd {
+	font-weight: 600;
+}
+
+@media (max-width:640px) {
+	#mergers a {
+		gap: 10px;
+		padding: 6px 0;
+	}
+
+	#mergers svg {
+		width: 72px;
+		margin: -6px 0;
+	}
+
+	#mergers a {
+		font-size: 14px;
+		line-height: 1.3;
+	}
+
+	#mergers b {
+		font-size: 17px;
+	}
+
+	#mergers small {
+		font-size: 13px;
+	}
+
+	dialog {
+		padding: 0 16px 16px;
+	}
+
+	#facts {
+		grid-template-columns: 1fr;
+		gap: 0;
+	}
+
+	#facts dd {
+		margin-bottom: 8px;
+	}
+}

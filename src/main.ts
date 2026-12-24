@@ -1,10 +1,12 @@
 import '@fontsource-variable/schibsted-grotesk';
 import './style.css';
 import './controls.css';
+import './panels.css';
+import { chosen } from './catalog.ts';
 import { loadEvent, momentAt } from './event.ts';
 import { createControls, showPlayer } from './ui/controls.ts';
 import { listMetrics } from './ui/metrics.ts';
-import { byId } from './ui/page.ts';
+import { byId, introduce, listData } from './ui/page.ts';
 import { createPlayer } from './ui/player.ts';
 import { tell } from './ui/story.ts';
 import { createTimeline } from './ui/timeline.ts';
@@ -21,7 +23,11 @@ function fail(error: Error) {
 }
 
 async function start() {
-	const event = await loadEvent('GW150914');
+	const entry = chosen(location.pathname);
+	introduce(entry);
+
+	const event = await loadEvent(entry.name);
+	listData(event);
 
 	const canvas = byId<HTMLCanvasElement>('view');
 	canvas.addEventListener('webglcontextlost', () => fail(new Error('The graphics card stopped drawing. Reload the page.')));
@@ -52,7 +58,7 @@ async function start() {
 		const moment = momentAt(event, time);
 		stage.draw(light, { moment, part: (time - from) / (to - from) });
 		timeline.draw(time);
-		byId('story').textContent = tell(event, moment, time);
+		byId('story').textContent = tell(entry, event, moment, time);
 		const next = listMetrics(event, moment);
 		if (next !== figures) byId('metrics').innerHTML = figures = next;
 	}
