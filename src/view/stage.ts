@@ -1,3 +1,4 @@
+import type { Moment } from '../event.ts';
 import { place, type Camera } from './camera.ts';
 import { createProgram, type Program } from './program.ts';
 import screen from './screen.glsl?raw';
@@ -7,12 +8,17 @@ const FRAME_MS = 11;
 const ZOOM = 2;
 
 export interface Frame {
+	moment: Moment;
+	// Share of the replay that has passed, from 0 to 1.
+	part: number;
 	// Selects a program and hands it the camera.
 	aim: (program: Program) => void;
 }
 
 export interface View {
 	camera: Camera;
+	// The camera to draw with, when it is not simply where the visitor put it.
+	follow?: (moment: Moment, part: number) => Camera;
 	draw: (frame: Frame) => void;
 }
 
@@ -20,7 +26,7 @@ export interface Stage {
 	gl: WebGL2RenderingContext;
 	// Whether light brighter than white can be stored.
 	deep: boolean;
-	draw: (view: View) => void;
+	draw: (view: View, frame: Omit<Frame, 'aim'>) => void;
 	// Times a frame and picks the picture size this machine can keep up with.
 	tune: () => void;
 }
@@ -74,13 +80,14 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
 			wait();
 			scale = Math.min(1, Math.max(0.3, scale * Math.sqrt(FRAME_MS / Math.max(1, performance.now() - start))));
 		},
-		draw(view) {
-			again = () => stage.draw(view);
+		draw(view, frame) {
+			again = () => stage.draw(view, frame);
 			const { width, height } = fit();
-			const { eye, look } = place(view.camera);
+			const { eye, look } = place(view.follow?.(frame.moment, frame.part) ?? view.camera);
 			gl.bindFramebuffer(gl.FRAMEBUFFER, target);
 			gl.viewport(0, 0, width, height);
 			view.draw({
+				...frame,
 				aim(program) {
 					program.use();
 					gl.uniform2f(program.at('size'), width, height);

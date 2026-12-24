@@ -100,7 +100,3 @@ h1+p {
 	letter-spacing: -.012em;
 	text-wrap: balance;
 }
-
-[data-failed] :is(.looks,.deck,#timeline,#metrics) {
-	display: none;
-}
