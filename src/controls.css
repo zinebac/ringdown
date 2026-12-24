@@ -62,7 +62,16 @@
 	display: none;
 }
 
-#play:hover {
+#hear {
+	margin-left: -16px;
+	min-width: 88px;
+	padding: 0 18px;
+	border-radius: 23px;
+	background: var(--wave);
+	color: #1d0f02;
+}
+
+#play:hover,#hear:hover {
 	filter: brightness(1.12);
 }
 

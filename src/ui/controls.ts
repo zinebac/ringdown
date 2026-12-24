@@ -19,6 +19,7 @@ function onChoice(choice: Choice, pick: (value: string) => void): void {
 
 export function showPlayer(player: Player): void {
 	byId('play').ariaLabel = player.running ? 'Pause' : 'Play';
+	byId('hear').textContent = player.hearing() ? 'Stop' : 'Hear it';
 	byId('pace').textContent = player.pace();
 }
 
@@ -29,20 +30,25 @@ interface Options {
 	player: Player;
 	timeline: Timeline;
 	redraw: () => void;
+	fail: (error: Error) => void;
 }
 
-export function createControls({ canvas, event, light, player, timeline, redraw }: Options): void {
+export function createControls({ canvas, event, light, player, timeline, redraw, fail }: Options): void {
 	// Starts with the detector that heard it best.
 	let detector = event.detectors.reduce((a, b) => (a.snr > b.snr ? a : b));
 
 	function listen(name: Station) {
 		detector = event.detectors.find((one) => one.name === name)!;
 		press('station', name);
+		player.hush();
 		timeline.show(detector);
-		redraw();
 	}
 
 	byId('play').onclick = () => player.run(!player.running);
+	byId('hear').onclick = () => {
+		if (player.hearing()) player.hush();
+		else player.hear(detector).catch(fail);
+	};
 	onChoice('station', (name) => listen(name as Station));
 	onChoice('graph', (name) => {
 		press('graph', name);
