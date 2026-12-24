@@ -29,12 +29,14 @@ export interface Playing {
 	// Which pass is heard and where it is, in seconds from the loudest moment. Null once it is over.
 	where: () => { raised: boolean; time: number } | null;
 	stop: () => void;
+	// As slow as the picture, instead of at real speed.
+	slowed?: boolean;
 }
 
 let context: AudioContext | null = null;
 
 // Ready to play. Without a working sound card the picture goes on in silence.
-async function audio(): Promise<AudioContext> {
+export async function audio(): Promise<AudioContext> {
 	context ??= new AudioContext();
 	await Promise.race([context.resume(), new Promise((done) => setTimeout(done, 800))]);
 	return context;

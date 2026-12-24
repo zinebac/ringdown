@@ -3,30 +3,39 @@ import './style.css';
 import './controls.css';
 import './panels.css';
 import './phone.css';
+import './opening.css';
 import { chosen } from './catalog.ts';
 import { loadEvent, momentAt } from './event.ts';
 import { createControls, showPlayer } from './ui/controls.ts';
 import { listMetrics } from './ui/metrics.ts';
+import { announce, createOpening, isArrival } from './ui/opening.ts';
 import { byId, introduce, listData } from './ui/page.ts';
 import { createPlayer } from './ui/player.ts';
+import { createQuiet } from './ui/quiet.ts';
 import { tell } from './ui/story.ts';
 import { createTimeline } from './ui/timeline.ts';
 import { createStage } from './view/stage.ts';
 import { createViews } from './view/views.ts';
 
+const { body } = document;
 let failed = false;
 
 function fail(error: Error) {
 	failed = true;
 	byId('story').textContent = error.message;
-	document.body.dataset.failed = '';
+	body.dataset.failed = '';
+	body.dataset.scene = '';
+	body.removeAttribute('data-dark');
 }
 
 async function start() {
 	const entry = chosen(location.pathname);
+	const arriving = isArrival();
 	introduce(entry);
+	if (!arriving) body.dataset.scene = '';
 
 	const event = await loadEvent(entry.name);
+	byId('announce').textContent = announce(entry, event);
 	listData(event);
 
 	const canvas = byId<HTMLCanvasElement>('view');
@@ -50,6 +59,8 @@ async function start() {
 	});
 	const timeline = createTimeline(byId<HTMLCanvasElement>('timeline'), event, player.seek);
 	const controls = createControls({ canvas, event, stage, views, player, timeline, redraw, fail });
+	const quiet = createQuiet(() => player.running || player.hearing());
+	const opening = createOpening({ event, player, quiet, redraw, detector: () => controls.detector });
 
 	const [from, to] = event.range;
 	let figures = '';
@@ -57,7 +68,7 @@ async function start() {
 		const moment = momentAt(event, time);
 		stage.draw(controls.view, { time, moment, part: (time - from) / (to - from), recorded: timeline.recorded(time) });
 		timeline.draw(time);
-		byId('story').textContent = tell(controls.name, entry, event, moment, time);
+		byId('story').textContent = opening.caption ?? tell(controls.name, entry, event, moment, time);
 		const next = listMetrics(event, moment);
 		if (next !== figures) byId('metrics').innerHTML = figures = next;
 	}
@@ -81,6 +92,9 @@ async function start() {
 	showPlayer(player);
 	frame(performance.now());
 	stage.tune();
+	body.dataset.ready = '';
+	if (arriving) opening.show();
+	else opening.leave();
 }
 
 start().catch(fail);

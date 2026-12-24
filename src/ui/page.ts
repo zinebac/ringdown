@@ -13,6 +13,7 @@ export function introduce(entry: Entry): void {
 	byId('mergers').innerHTML = listMergers(entry);
 	openPanel('choose');
 	openPanel('data');
+	offerFullScreen();
 }
 
 export function listData(event: MergerEvent): void {
@@ -25,4 +26,19 @@ function openPanel(name: string): void {
 	byId(name).onclick = () => panel.showModal();
 	// A click beside the panel closes it.
 	panel.addEventListener('click', ({ target }) => target === panel && panel.close());
+}
+
+function offerFullScreen(): void {
+	const button = byId('full');
+	button.hidden = !document.fullscreenEnabled;
+	button.onclick = async () => {
+		try {
+			await (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
+		} catch {
+			button.hidden = true;
+		}
+	};
+	document.addEventListener('fullscreenchange', () => {
+		button.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+	});
 }

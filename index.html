@@ -8,8 +8,9 @@
 		<meta name="theme-color" content="#04060c" />
 		<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2304060c'/%3E%3Cpath d='M3 16q3-5 6 0t5 0 4-9 4 16 3-7h4' fill='none' stroke='%23ffb86b' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
 	</head>
-	<body>
+	<body data-scene="opening" data-dark>
 		<canvas id="view" tabindex="0" role="application"></canvas>
+		<div id="veil"></div>
 		<header>
 			<div>
 				<h1 id="name"></h1>
@@ -17,6 +18,7 @@
 				<nav>
 					<button id="choose" aria-haspopup="dialog">Other mergers</button>
 					<button id="data" aria-haspopup="dialog">The data</button>
+					<button id="full" hidden>Full screen</button>
 				</nav>
 			</div>
 			<div class="looks">
@@ -60,6 +62,15 @@
 				</div>
 			</div>
 		</footer>
+		<section id="opening" aria-label="Opening">
+			<p id="announce"></p>
+			<div>
+				<button id="watch">Watch with sound</button>
+				<button id="mute">Watch in silence</button>
+				<button id="skip">Skip</button>
+			</div>
+			<small>The motion comes from the detectors’ data. The glowing gas is added.</small>
+		</section>
 		<dialog id="choose-panel" aria-labelledby="choose-title">
 			<form method="dialog"><h2 id="choose-title">Real mergers, to scale</h2><button>Close</button></form>
 			<ul id="mergers"></ul>
@@ -70,7 +81,7 @@
 			<h3>What is real</h3>
 			<p>The recording is the detectors’ public one, divided by its noise. The prediction is a wave from general relativity, computed for the published masses and laid over the recording. The angle and speed of the holes come from that wave, their distance from Kepler’s law with its first relativistic correction.</p>
 			<h3>What is approximate</h3>
-			<p>Light around a single hole follows the exact equation; around two, their pulls are added up. Distance has no exact meaning in the last instant, so the final fall is an illustration, and the last hole is drawn without its spin. The sky behind the holes is our own, as seen from Earth: photographed glow and 61,000 measured stars. The merger’s real surroundings are too far away to see. The glowing gas is an illustration, and can be switched off: pairs like these most likely had little or none. Its place and speed follow the orbit, and its colours follow from its heat, its speed and gravity. In reality the laser is invisible and about 12 cm wide, the glass behind the mirror hangs only 5 mm away, and the mirror moves less than a hundredth of a proton’s width. The ripples show the wave in the plane of the orbit, without the space close to the holes. Quiet signals agree less with the prediction, because noise hides them.</p>
+			<p>Light around a single hole follows the exact equation; around two, their pulls are added up. Distance has no exact meaning in the last instant, so the final fall is an illustration, and the last hole is drawn without its spin. The sky behind the holes is our own, as seen from Earth: photographed glow and 61,000 measured stars. The merger’s real surroundings are too far away to see. The glowing gas is an illustration, and can be switched off: pairs like these most likely had little or none. Its place and speed follow the orbit, and its colours follow from its heat, its speed and gravity. In reality the laser is invisible and about 12 cm wide, the glass behind the mirror hangs only 5 mm away, and the mirror moves less than a hundredth of a proton’s width. The film’s sound is the predicted wave, as slow as the picture and moved to tones that speakers can play; the recording itself follows it. The ripples show the wave in the plane of the orbit, without the space close to the holes. Quiet signals agree less with the prediction, because noise hides them.</p>
 			<p><a id="source">Published values</a> and recordings: Gravitational Wave Open Science Center. Milky Way photograph: ESO/S. Brunier, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, stars smoothed out. Star positions: <a href="https://github.com/astronexus/HYG-Database">HYG database</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
 		</dialog>
 		<script type="module" src="/src/main.ts"></script>
