@@ -40,6 +40,11 @@
 	font-size: 15px;
 }
 
+#cameras:not([hidden])+.choice {
+	padding-left: 20px;
+	background: linear-gradient(var(--line),var(--line)) 0 50%/1px 16px no-repeat;
+}
+
 .deck {
 	display: flex;
 	align-items: center;

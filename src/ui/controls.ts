@@ -52,12 +52,16 @@ export function createControls({ canvas, event, views, player, timeline, redraw,
 		detector: event.detectors.reduce((a, b) => (a.snr > b.snr ? a : b)),
 	};
 
+	function showNote() {
+		byId('note').hidden = controls.name === 'light' && !light.gas;
+		byId('note').textContent = NOTES[controls.name];
+	}
+
 	async function open(name: ViewName) {
 		controls.name = name;
 		press('view', name);
-		byId('cameras').hidden = name !== 'light';
-		byId('note').hidden = name === 'light';
-		byId('note').textContent = NOTES[name];
+		byId('cameras').hidden = byId('gas').hidden = name !== 'light';
+		showNote();
 		canvas.ariaLabel = `${LABELS[name]}. Arrow keys look around, plus and minus move closer or away.`;
 		const view = await views.load(name);
 		// Another one may have been chosen while this one loaded.
@@ -77,6 +81,12 @@ export function createControls({ canvas, event, views, player, timeline, redraw,
 	byId('hear').onclick = () => {
 		if (player.hearing()) player.hush();
 		else player.hear(controls.detector).catch(fail);
+	};
+	byId('gas').onclick = () => {
+		light.gas = !light.gas;
+		byId('gas').ariaPressed = String(light.gas);
+		showNote();
+		redraw();
 	};
 	onChoice('view', (name) => open(name as ViewName).catch(fail));
 	onChoice('station', (name) => listen(name as Station));

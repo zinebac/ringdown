@@ -1,7 +1,10 @@
 import type { MergerEvent } from '../event.ts';
 import type { Camera, Vector } from './camera.ts';
+import { SUN_SECONDS } from '../physics/constants.ts';
 import { placeHoles } from './holes.ts';
 import framing from './framing.glsl?raw';
+import gas from './gas.glsl?raw';
+import { makeGrain } from './grain.ts';
 import lens from './lens.glsl?raw';
 import { createProgram } from './program.ts';
 import type { View } from './stage.ts';
@@ -16,17 +19,25 @@ const SHOTS = {
 export type CameraName = 'film' | keyof typeof SHOTS;
 
 export interface LightView extends View {
+	gas: boolean;
 	film: (name: CameraName) => void;
 }
 
 // The two holes bending the starlight behind them.
 export function createLight(gl: WebGL2RenderingContext, event: MergerEvent, sky: WebGLTexture): LightView {
-	const program = createProgram(gl, framing + lens);
+	const program = createProgram(gl, framing + gas + lens);
+	const grain = gl.createTexture();
+	gl.activeTexture(gl.TEXTURE0);
+	gl.bindTexture(gl.TEXTURE_2D, grain);
+	gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 512, 512, 0, gl.RED, gl.UNSIGNED_BYTE, makeGrain(512));
+	gl.generateMipmap(gl.TEXTURE_2D);
+	const longest = (event.mass1 + event.mass2) * (1 + event.redshift) * event.fitted * SUN_SECONDS;
 	const camera: Camera = { turn: 0.5, lift: 0.3, far: 27, target: [0, 0, 0], range: [12, 40] };
 	let shot: CameraName | null = 'film';
 	let last = camera;
 	const view: LightView = {
 		camera,
+		gas: true,
 		film(name) {
 			shot = name;
 			if (name !== 'film') Object.assign(camera, SHOTS[name]);
@@ -51,11 +62,18 @@ export function createLight(gl: WebGL2RenderingContext, event: MergerEvent, sky:
 			const target: Vector = [x * 0.4 + x2 * 0.6, 0, z * 0.4 + z2 * 0.6];
 			return { ...camera, target, turn: camera.turn + moment.phase + Math.PI / 2, far: moment.distance * 0.6 + camera.far * 0.37 };
 		},
-		draw({ moment, aim }) {
+		draw({ time, moment, aim }) {
 			aim(program);
 			gl.uniform1i(program.at('sky'), 0);
 			gl.activeTexture(gl.TEXTURE0);
 			gl.bindTexture(gl.TEXTURE_CUBE_MAP, sky);
+			gl.activeTexture(gl.TEXTURE1);
+			gl.bindTexture(gl.TEXTURE_2D, grain);
+			gl.uniform1i(program.at('grain'), 1);
+			gl.uniform1f(program.at('gas'), view.gas ? 1 : 0);
+			gl.uniform1f(program.at('clock'), (time - event.range[0]) / longest);
+			gl.uniform1f(program.at('apart'), moment.distance);
+			gl.uniform2f(program.at('rushing'), moment.merged ? 0 : moment.speed, moment.phase);
 			gl.uniform4fv(program.at('holes[0]'), placeHoles(event, moment));
 			gl.drawArrays(gl.TRIANGLES, 0, 3);
 		},

@@ -12,7 +12,7 @@ export const LABELS: Record<ViewName, string> = {
 
 // What is not real in each view.
 export const NOTES: Record<ViewName, string> = {
-	light: '',
+	light: 'The glowing gas is added: a pair like this most likely had none',
 	ripples: 'Height shows how much space stretches, hugely exaggerated',
 	detector: 'Modelled in 3D: the laser made visible, the swing hugely exaggerated',
 };
