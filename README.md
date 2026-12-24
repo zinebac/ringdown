@@ -54,3 +54,7 @@ All data and pictures are included. [scripts/README.md](scripts/README.md) expla
 Data from the [Gravitational Wave Open Science Center](https://gwosc.org), a service of LIGO Laboratory, the LIGO Scientific Collaboration, the Virgo Collaboration and KAGRA. Waves from [LALSuite](https://doi.org/10.7935/GT1W-FZ16).
 
 Milky Way photograph by [ESO/S. Brunier](https://www.eso.org/public/images/eso0932a/), CC BY 4.0, scaled down with its stars smoothed out. Star positions from the [HYG database](https://github.com/astronexus/HYG-Database), CC BY-SA 4.0; `public/sky/stars.bin` is shared under the same licence.
+
+## Licence
+
+The code and the observatory pictures are under the [MIT licence](LICENSE). The recordings, the Milky Way photograph and the star list keep the terms of their sources, named above.
