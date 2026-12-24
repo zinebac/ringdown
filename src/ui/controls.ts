@@ -1,7 +1,7 @@
 import type { Detector, MergerEvent, Station } from '../event.ts';
 import { steer } from '../view/camera.ts';
 import type { CameraName } from '../view/light.ts';
-import type { View } from '../view/stage.ts';
+import type { Stage, View } from '../view/stage.ts';
 import type { ViewName, Views } from '../view/views.ts';
 import { byId } from './page.ts';
 import type { Player } from './player.ts';
@@ -36,6 +36,7 @@ export interface Controls {
 interface Options {
 	canvas: HTMLCanvasElement;
 	event: MergerEvent;
+	stage: Stage;
 	views: Views;
 	player: Player;
 	timeline: Timeline;
@@ -43,7 +44,7 @@ interface Options {
 	fail: (error: Error) => void;
 }
 
-export function createControls({ canvas, event, views, player, timeline, redraw, fail }: Options): Controls {
+export function createControls({ canvas, event, stage, views, player, timeline, redraw, fail }: Options): Controls {
 	const { light } = views;
 	const controls: Controls = {
 		name: 'light',
@@ -86,6 +87,11 @@ export function createControls({ canvas, event, views, player, timeline, redraw,
 		light.gas = !light.gas;
 		byId('gas').ariaPressed = String(light.gas);
 		showNote();
+		redraw();
+	};
+	byId('text').onclick = () => {
+		stage.text = !stage.text;
+		byId('text').ariaPressed = String(stage.text);
 		redraw();
 	};
 	onChoice('view', (name) => open(name as ViewName).catch(fail));

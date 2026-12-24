@@ -1,5 +1,6 @@
 import type { Moment } from '../event.ts';
 import { place, type Camera } from './camera.ts';
+import { drawLetters, LETTERS } from './letters.ts';
 import { createProgram, type Program } from './program.ts';
 import screen from './screen.glsl?raw';
 
@@ -32,6 +33,7 @@ export interface Stage {
 	gl: WebGL2RenderingContext;
 	// Whether light brighter than white can be stored.
 	deep: boolean;
+	text: boolean;
 	draw: (view: View, frame: Omit<Frame, 'aim'>) => void;
 	// Times a frame and picks the picture size this machine can keep up with.
 	tune: () => void;
@@ -50,23 +52,35 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
 	const picture = gl.createTexture();
 	const depth = gl.createRenderbuffer();
 	const target = gl.createFramebuffer();
+	const letters = gl.createTexture();
 	let scale = 1;
 	let again = () => {};
 	// Size of the picture as it is now.
 	let [across, down] = [0, 0];
 
-	function fit(): { width: number; height: number } {
+	const smooth = (texture: WebGLTexture) => {
+		gl.bindTexture(gl.TEXTURE_2D, texture);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+	};
+
+	function fit(): { width: number; height: number; cell: [number, number] } {
 		const ratio = Math.min(2, devicePixelRatio);
 		const [w, h] = [Math.round(canvas.clientWidth * ratio), Math.round(canvas.clientHeight * ratio)];
-		const size = Math.min(scale, 1.5 / ratio);
+		const cell: [number, number] = [Math.round(7 * ratio), Math.round(12 * ratio)];
+		// Text needs only a few points per letter.
+		const size = stage.text ? 0.3 / ratio : Math.min(scale, 1.5 / ratio);
 		const [width, height] = [Math.max(1, Math.round(w * size)), Math.max(1, Math.round(h * size))];
 		gl.activeTexture(gl.TEXTURE0);
-		if (canvas.width !== w || canvas.height !== h) [canvas.width, canvas.height] = [w, h];
+		if (canvas.width !== w || canvas.height !== h) {
+			[canvas.width, canvas.height] = [w, h];
+			smooth(letters);
+			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, drawLetters(...cell));
+		}
 		if (across !== width || down !== height) {
-			gl.bindTexture(gl.TEXTURE_2D, picture);
+			smooth(picture);
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST);
-			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 			gl.texImage2D(gl.TEXTURE_2D, 0, deep ? gl.RGBA16F : gl.SRGB8_ALPHA8, width, height, 0, gl.RGBA, deep ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
 			gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
 			gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, width, height);
@@ -75,13 +89,15 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
 			gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
 			[across, down] = [width, height];
 		}
-		return { width, height };
+		return { width, height, cell };
 	}
 
 	const stage: Stage = {
 		gl,
 		deep,
+		text: false,
 		tune() {
+			if (stage.text) return;
 			const wait = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
 			again();
 			wait();
@@ -92,7 +108,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
 		},
 		draw(view, frame) {
 			again = () => stage.draw(view, frame);
-			const { width, height } = fit();
+			const { width, height, cell } = fit();
 			const { eye, look } = place(view.follow?.(frame.moment, frame.part) ?? view.camera);
 			gl.bindFramebuffer(gl.FRAMEBUFFER, target);
 			gl.viewport(0, 0, width, height);
@@ -111,11 +127,16 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
 			gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 			gl.viewport(0, 0, canvas.width, canvas.height);
 			show.use();
+			gl.activeTexture(gl.TEXTURE1);
+			gl.bindTexture(gl.TEXTURE_2D, letters);
 			gl.activeTexture(gl.TEXTURE0);
 			gl.bindTexture(gl.TEXTURE_2D, picture);
 			gl.generateMipmap(gl.TEXTURE_2D);
 			gl.uniform1i(show.at('picture'), 0);
+			gl.uniform1i(show.at('letters'), 1);
+			gl.uniform1f(show.at('count'), LETTERS.length);
 			gl.uniform2f(show.at('size'), canvas.width, canvas.height);
+			gl.uniform2fv(show.at('cell'), stage.text ? cell : [0, 0]);
 			gl.drawArrays(gl.TRIANGLES, 0, 3);
 		},
 	};

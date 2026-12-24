@@ -1,6 +1,10 @@
 // Develops the picture as a camera would: with glare around bright light, and soft whites.
+// Or shows it as text: one letter per cell, denser where it is brighter.
 uniform sampler2D picture; // linear light
+uniform sampler2D letters;
 uniform vec2 size;
+uniform vec2 cell; // zero when not text
+uniform float count;
 out vec4 colour;
 
 float brightness(vec3 c) {
@@ -43,10 +47,20 @@ vec3 developed(vec3 light) {
 }
 
 void main() {
-	vec2 at = gl_FragCoord.xy / size;
-	vec3 glare = .40 * blurred(at, 2.) + .30 * blurred(at, 3.) + .18 * blurred(at, 4.) + .12 * blurred(at, 6.);
-	vec3 light = developed(mix(smoothed(at), glare, .10));
-	// Noise finer than one step of brightness, so that dark gradients do not show bands.
-	float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
-	colour = vec4(light + (grain - .5) / 255., 1);
+	if (cell.x == 0.) {
+		vec2 at = gl_FragCoord.xy / size;
+		vec3 glare = .40 * blurred(at, 2.) + .30 * blurred(at, 3.) + .18 * blurred(at, 4.) + .12 * blurred(at, 6.);
+		vec3 light = developed(mix(smoothed(at), glare, .10));
+		// Noise finer than one step of brightness, so that dark gradients do not show bands.
+		float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
+		colour = vec4(light + (grain - .5) / 255., 1);
+		return;
+	}
+	vec2 grid = floor(gl_FragCoord.xy / cell), inside = fract(gl_FragCoord.xy / cell);
+	vec3 light = developed(seen((grid + .5) * cell / size));
+	float bright = max(light.r, max(light.g, light.b));
+	float shown = smoothstep(.12, .72, bright);
+	float index = floor(min(shown, .999) * count);
+	float ink = texture(letters, vec2((index + inside.x) / count, 1. - inside.y)).r;
+	colour = vec4(light / max(bright, .001) * mix(.45, 1., shown) * ink, 1);
 }

@@ -48,7 +48,7 @@ async function start() {
 		},
 	});
 	const timeline = createTimeline(byId<HTMLCanvasElement>('timeline'), event, player.seek);
-	const controls = createControls({ canvas, event, views, player, timeline, redraw, fail });
+	const controls = createControls({ canvas, event, stage, views, player, timeline, redraw, fail });
 
 	const [from, to] = event.range;
 	let figures = '';
