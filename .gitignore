@@ -1,2 +1,4 @@
 node_modules
 dist
+# Recordings, downloaded again when needed
+data

@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { EVENTS } from '../scripts/events.ts';
+import { momentAt, type MergerEvent } from '../src/event.ts';
+import { drawnDistance } from '../src/physics/orbit.ts';
+
+const load = (name: string): MergerEvent => JSON.parse(readFileSync(new URL(`../public/events/${name}.json`, import.meta.url), 'utf8'));
+
+for (const name of Object.keys(EVENTS)) {
+	const event = load(name);
+	const { orbit, range, rate, before, detectors } = event;
+
+	test(`${name}: the signal is about as strong as the published one`, () => {
+		const snr = Math.hypot(...detectors.map((d) => d.snr));
+		assert.ok(Math.abs(snr / event.publishedSnr - 1) < 0.1, `${snr}`);
+	});
+
+	test(`${name}: light can cross between the detectors in the time measured`, () => {
+		const [h, l] = [detectors.find((d) => d.name === 'H1')!, detectors.find((d) => d.name === 'L1')!];
+		assert.ok(Math.abs(h.arrival - l.arrival) < 0.0105);
+	});
+
+	test(`${name}: the holes never turn back, and close in until they merge`, () => {
+		const { moments } = orbit;
+		for (let i = 1; i < moments.length; i++) assert.ok(moments[i][0] > moments[i - 1][0], `turned back at ${i}`);
+		assert.ok(momentAt(event, range[0]).distance > momentAt(event, range[0] / 4).distance);
+		assert.ok(!momentAt(event, range[0] / 7).merged);
+		assert.ok(momentAt(event, 0).merged);
+	});
+
+	test(`${name}: there is enough recording and orbit for what is shown`, () => {
+		assert.ok(-range[0] < before && (range[1] + before) * rate < detectors[0].data.length);
+		// The ripples look this far back: light crossing 320 total masses.
+		const delay = 320 * (event.mass1 + event.mass2) * (1 + event.redshift) * 4.9255e-6;
+		assert.ok(orbit.before + range[0] > delay * 0.99, `${orbit.before + range[0]} < ${delay}`);
+		assert.ok(orbit.moments.length / orbit.rate - orbit.before >= range[1]);
+	});
+}
+
+test('Livingston hears GW150914 6.9 ms before Hanford, as published', () => {
+	const [h, l] = load('GW150914').detectors;
+	const ms = (h.arrival - l.arrival) * 1000;
+	assert.ok(ms > 6.4 && ms < 7.5, `${ms}`);
+});
+
+test('the prediction nearly equals the clearest recording', () => load('GW250114').detectors.forEach((d) => assert.ok(d.likeness > 0.97)));
+
+test('the drawn fall starts where the orbit ends', () => assert.ok(Math.abs(drawnDistance(-30, 0.04, 0.6, 0.25) - drawnDistance(-31, 0.04, 0.6, 0.25)) < 0.05));
