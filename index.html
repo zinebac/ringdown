@@ -15,9 +15,38 @@
 				<h1>GW150914</h1>
 				<p>The first gravitational wave ever detected, on 14 September 2015.</p>
 			</div>
+			<div class="looks">
+				<div class="extras">
+					<div class="choice" id="cameras" role="group" aria-label="Camera">
+						<button data-camera="film" aria-pressed="true">Film</button>
+						<button data-camera="ride" aria-pressed="false">Ride</button>
+						<button data-camera="above" aria-pressed="false">Above</button>
+						<button data-camera="edge" aria-pressed="false">Edge</button>
+					</div>
+				</div>
+			</div>
 		</header>
 		<footer>
-			<p id="story">Loading the recording…</p>
+			<div class="now">
+				<div>
+					<p id="story">Loading the recording…</p>
+				</div>
+				<dl id="metrics"></dl>
+			</div>
+			<canvas id="timeline" tabindex="0" role="slider" aria-label="Time"></canvas>
+			<div class="deck">
+				<button id="play" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5.2v13.6L19 12z"/><path class="halt" d="M7.5 5h3.4v14H7.5zM13.1 5h3.4v14h-3.4z"/></svg></button>
+				<p id="pace"></p>
+				<p class="key"><span>Recorded</span><span>Predicted</span></p>
+				<div class="choice" role="group" aria-label="Timeline">
+					<button data-graph="signal" aria-pressed="true">Signal</button>
+					<button data-graph="tones" aria-pressed="false">Spectrogram</button>
+				</div>
+				<div class="choice" role="group" aria-label="Detector">
+					<button data-station="H1">Hanford</button>
+					<button data-station="L1">Livingston</button>
+				</div>
+			</div>
 		</footer>
 		<script type="module" src="/src/main.ts"></script>
 	</body>

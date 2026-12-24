@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import { EVENTS } from '../scripts/events.ts';
 import { momentAt, type MergerEvent } from '../src/event.ts';
 import { drawnDistance } from '../src/physics/orbit.ts';
+import { filtered } from '../src/ui/spectrogram.ts';
+import { transform } from '../src/physics/signal.ts';
 
 const load = (name: string): MergerEvent => JSON.parse(readFileSync(new URL(`../public/events/${name}.json`, import.meta.url), 'utf8'));
 
@@ -47,3 +49,9 @@ test('Livingston hears GW150914 6.9 ms before Hanford, as published', () => {
 test('the prediction nearly equals the clearest recording', () => load('GW250114').detectors.forEach((d) => assert.ok(d.likeness > 0.97)));
 
 test('the drawn fall starts where the orbit ends', () => assert.ok(Math.abs(drawnDistance(-30, 0.04, 0.6, 0.25) - drawnDistance(-31, 0.04, 0.6, 0.25)) < 0.05));
+
+test('the spectrogram is loudest at the tone that was played', () => {
+	const spectrum = transform(Float64Array.from({ length: 4096 }, (_, i) => Math.sin((2 * Math.PI * 120 * i) / 4096)));
+	const loud = (hertz: number) => filtered(spectrum, 4096, hertz)[2048] * Math.sqrt(hertz);
+	assert.ok(loud(120) > 1.8 * loud(150) && loud(120) > 1.8 * loud(90));
+});

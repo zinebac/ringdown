@@ -92,6 +92,24 @@ h1+p {
 	color: var(--soft);
 }
 
+button {
+	min-height: 44px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--text);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.now {
+	display: flex;
+	justify-content: space-between;
+	align-items: end;
+	gap: 32px;
+}
+
 #story {
 	max-width: 32ch;
 	font-size: clamp(19px,1.9vw,26px);
@@ -99,4 +117,52 @@ h1+p {
 	line-height: 1.25;
 	letter-spacing: -.012em;
 	text-wrap: balance;
+}
+
+#metrics {
+	display: grid;
+	grid-template-columns: repeat(3,auto);
+	gap: clamp(20px,3vw,44px);
+}
+
+#metrics div {
+	min-width: 6.6em;
+}
+
+#metrics div:last-child {
+	min-width: 5em;
+}
+
+#metrics dt {
+	color: var(--soft);
+	font-size: 15px;
+}
+
+#metrics dd {
+	font-size: clamp(30px,3.1vw,44px);
+	font-weight: 640;
+	letter-spacing: -.03em;
+	line-height: 1.1;
+	white-space: nowrap;
+}
+
+#metrics small {
+	margin-left: 2px;
+	color: var(--soft);
+	font-size: 16px;
+	font-weight: 500;
+	letter-spacing: 0;
+}
+
+#timeline {
+	display: block;
+	width: 100%;
+	height: clamp(84px,14vh,130px);
+	margin: 14px 0 10px;
+	touch-action: none;
+	cursor: ew-resize;
+}
+
+[data-failed] :is(.looks,.deck,#timeline,#metrics) {
+	display: none;
 }

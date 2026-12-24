@@ -1,0 +1,98 @@
+/* Options are words. The chosen one is lit and underlined. */
+.choice {
+	display: flex;
+	gap: 20px;
+}
+
+.choice button {
+	position: relative;
+	color: var(--soft);
+	white-space: nowrap;
+}
+
+.choice button:hover,.choice [aria-pressed=true] {
+	color: #fff;
+}
+
+.choice [aria-pressed=true]::after {
+	content: '';
+	position: absolute;
+	inset: auto 0 7px;
+	height: 2px;
+	background: var(--wave);
+}
+
+.looks {
+	display: grid;
+	justify-items: end;
+	align-content: start;
+	margin-top: -4px;
+}
+
+.extras {
+	display: flex;
+	gap: 20px;
+	font-size: 15px;
+}
+
+.deck {
+	display: flex;
+	align-items: center;
+	gap: 14px 30px;
+	font-size: 15px;
+}
+
+#play {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 46px;
+	height: 46px;
+	border-radius: 50%;
+	background: #fff;
+	color: var(--night);
+}
+
+#play svg {
+	width: 24px;
+	fill: currentColor;
+}
+
+#play[aria-label=Pause] .go,#play[aria-label=Play] .halt {
+	display: none;
+}
+
+#play:hover {
+	filter: brightness(1.12);
+}
+
+#pace,.key {
+	color: var(--soft);
+	white-space: nowrap;
+}
+
+.key {
+	display: flex;
+	gap: 18px;
+	margin-right: auto;
+}
+
+.key span::before {
+	content: '';
+	display: inline-block;
+	width: 18px;
+	height: 2px;
+	margin-right: 7px;
+	vertical-align: middle;
+	background: var(--data);
+}
+
+.key span+span::before {
+	height: 3px;
+	background: var(--wave);
+}
+
+:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 2px;
+}
