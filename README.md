@@ -47,18 +47,7 @@ npm run dev
 
 `npm test` runs the checks.
 
-To rebuild an event from the archive, use `npm run prepare-event GW250114`. This needs [uv](https://docs.astral.sh/uv/), which fetches LALSuite by itself. To add an event, describe it in `scripts/events.ts` and `src/catalog.ts`.
-
-The observatory is modelled and path-traced by a script in Blender, about 20 minutes on a Mac laptop. ffmpeg then turns its pictures into the files in `public/chamber`:
-
-```bash
-blender -b --factory-startup --python scripts/chamber/render.py -- data/renders 6144 72 still
-blender -b --factory-startup --python scripts/chamber/render.py -- data/renders 6144 64 swing
-ffmpeg -i data/renders/chamber.png -q:v 3 public/chamber/room.jpg
-ffmpeg -start_number 0 -i data/renders/swing-%02d.png -q:v 3 -start_number 0 public/chamber/swing-%02d.jpg
-```
-
-`node scripts/sky.ts` rebuilds the star list from the HYG database, saved as `data/sky/hyg.csv`.
+All data and pictures are included. [scripts/README.md](scripts/README.md) explains how they were made and how to add a merger.
 
 ## Sources
 
