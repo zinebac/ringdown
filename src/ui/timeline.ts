@@ -6,6 +6,8 @@ export interface Timeline {
 	show: (detector: Detector) => void;
 	// Shows tones over time instead of the signal itself.
 	tones: boolean;
+	// The recording at this moment, 1 being its loudest.
+	recorded: (time: number) => number;
 }
 
 // How far each key moves, as a share of the whole.
@@ -85,6 +87,7 @@ export function createTimeline(canvas: HTMLCanvasElement, event: MergerEvent, on
 	const timeline: Timeline = {
 		tones: false,
 		show: (next) => (detector = next),
+		recorded: (time) => detector.data[Math.round((time + before) * rate)] / loudest.get(detector.name)!,
 		draw(time) {
 			now = time;
 			const ratio = Math.min(2, devicePixelRatio);

@@ -17,6 +17,8 @@ export interface Camera {
 	// Point looked at, and how near and far the camera may go.
 	target: Vector;
 	range: [number, number];
+	// It looks out from one place instead of around one, so a drag moves the room, not the camera.
+	inside?: boolean;
 }
 
 // Where the camera is, and its right, up and backward directions, looking at the target.
@@ -35,8 +37,9 @@ export function steer(element: HTMLElement, current: () => Camera, changed: () =
 	};
 	const move = (turn: number, lift: number, closer = 1) => {
 		const camera = current();
-		camera.turn += turn;
-		camera.lift = Math.min(1.5, Math.max(-1.5, camera.lift + lift));
+		const way = camera.inside ? -0.6 : 1;
+		camera.turn += turn * way;
+		camera.lift = Math.min(1.5, Math.max(-1.5, camera.lift + lift * way));
 		camera.far = Math.min(camera.range[1], Math.max(camera.range[0], camera.far * closer));
 		changed();
 	};

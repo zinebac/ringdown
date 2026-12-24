@@ -13,6 +13,8 @@ export interface Frame {
 	moment: Moment;
 	// Share of the replay that has passed, from 0 to 1.
 	part: number;
+	// Position in the chosen detector's recording, 1 being its loudest.
+	recorded: number;
 	// Selects a program and hands it the camera.
 	aim: (program: Program) => void;
 }

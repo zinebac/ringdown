@@ -54,7 +54,7 @@ async function start() {
 	let figures = '';
 	function draw(time: number) {
 		const moment = momentAt(event, time);
-		stage.draw(controls.view, { time, moment, part: (time - from) / (to - from) });
+		stage.draw(controls.view, { time, moment, part: (time - from) / (to - from), recorded: timeline.recorded(time) });
 		timeline.draw(time);
 		byId('story').textContent = tell(controls.name, entry, event, moment, time);
 		const next = listMetrics(event, moment);

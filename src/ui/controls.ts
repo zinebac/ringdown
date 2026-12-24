@@ -27,7 +27,7 @@ export function showPlayer(player: Player): void {
 }
 
 export interface Controls {
-	// What is on screen.
+	// What is on screen, and the one loaded for it.
 	name: ViewName;
 	view: View;
 	detector: Detector;
@@ -52,14 +52,17 @@ export function createControls({ canvas, event, views, player, timeline, redraw,
 		detector: event.detectors.reduce((a, b) => (a.snr > b.snr ? a : b)),
 	};
 
-	function open(name: ViewName) {
+	async function open(name: ViewName) {
 		controls.name = name;
 		press('view', name);
 		byId('cameras').hidden = name !== 'light';
 		byId('note').hidden = name === 'light';
 		byId('note').textContent = NOTES[name];
 		canvas.ariaLabel = `${LABELS[name]}. Arrow keys look around, plus and minus move closer or away.`;
-		controls.view = views[name];
+		const view = await views.load(name);
+		// Another one may have been chosen while this one loaded.
+		if (controls.name !== name) return;
+		controls.view = view;
 		redraw();
 	}
 
@@ -75,7 +78,7 @@ export function createControls({ canvas, event, views, player, timeline, redraw,
 		if (player.hearing()) player.hush();
 		else player.hear(controls.detector).catch(fail);
 	};
-	onChoice('view', (name) => open(name as ViewName));
+	onChoice('view', (name) => open(name as ViewName).catch(fail));
 	onChoice('station', (name) => listen(name as Station));
 	onChoice('graph', (name) => {
 		press('graph', name);
@@ -94,6 +97,6 @@ export function createControls({ canvas, event, views, player, timeline, redraw,
 	}, redraw);
 
 	listen(controls.detector.name);
-	open('light');
+	open('light').catch(fail);
 	return controls;
 }

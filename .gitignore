@@ -1,4 +1,5 @@
 node_modules
 dist
-# Recordings, downloaded again when needed
+__pycache__
+# Recordings and renders, made again when needed
 data
