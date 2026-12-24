@@ -29,6 +29,11 @@
 	margin-top: -4px;
 }
 
+.views {
+	gap: 28px;
+	font-size: 21px;
+}
+
 .extras {
 	display: flex;
 	gap: 20px;

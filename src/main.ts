@@ -10,9 +10,8 @@ import { byId, introduce, listData } from './ui/page.ts';
 import { createPlayer } from './ui/player.ts';
 import { tell } from './ui/story.ts';
 import { createTimeline } from './ui/timeline.ts';
-import { createLight } from './view/light.ts';
-import { paintSky } from './view/sky.ts';
 import { createStage } from './view/stage.ts';
+import { createViews } from './view/views.ts';
 
 let failed = false;
 
@@ -32,8 +31,7 @@ async function start() {
 	const canvas = byId<HTMLCanvasElement>('view');
 	canvas.addEventListener('webglcontextlost', () => fail(new Error('The graphics card stopped drawing. Reload the page.')));
 	const stage = createStage(canvas);
-	const small = matchMedia('(pointer: coarse)').matches;
-	const light = createLight(stage.gl, event, await paintSky(stage.gl, small ? 1536 : 2048, stage.deep));
+	const views = await createViews(stage, event);
 
 	// Something changed that the next frame has to show.
 	let dirty = true;
@@ -50,15 +48,15 @@ async function start() {
 		},
 	});
 	const timeline = createTimeline(byId<HTMLCanvasElement>('timeline'), event, player.seek);
-	createControls({ canvas, event, light, player, timeline, redraw, fail });
+	const controls = createControls({ canvas, event, views, player, timeline, redraw, fail });
 
 	const [from, to] = event.range;
 	let figures = '';
 	function draw(time: number) {
 		const moment = momentAt(event, time);
-		stage.draw(light, { moment, part: (time - from) / (to - from) });
+		stage.draw(controls.view, { time, moment, part: (time - from) / (to - from) });
 		timeline.draw(time);
-		byId('story').textContent = tell(entry, event, moment, time);
+		byId('story').textContent = tell(controls.name, entry, event, moment, time);
 		const next = listMetrics(event, moment);
 		if (next !== figures) byId('metrics').innerHTML = figures = next;
 	}

@@ -136,6 +136,12 @@ nav button:hover {
 	text-wrap: balance;
 }
 
+#note {
+	margin-bottom: 4px;
+	color: var(--wave);
+	font-size: 15px;
+}
+
 #metrics {
 	display: grid;
 	grid-template-columns: repeat(3,auto);
@@ -180,6 +186,6 @@ nav button:hover {
 	cursor: ew-resize;
 }
 
-[data-failed] :is(.looks,.deck,#timeline,#metrics) {
+[data-failed] :is(.looks,.deck,#timeline,#metrics,#note) {
 	display: none;
 }

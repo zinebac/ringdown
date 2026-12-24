@@ -1,12 +1,15 @@
-import type { MergerEvent, Station } from '../event.ts';
+import type { Detector, MergerEvent, Station } from '../event.ts';
 import { steer } from '../view/camera.ts';
-import type { CameraName, LightView } from '../view/light.ts';
+import type { CameraName } from '../view/light.ts';
+import type { View } from '../view/stage.ts';
+import type { ViewName, Views } from '../view/views.ts';
 import { byId } from './page.ts';
 import type { Player } from './player.ts';
+import { LABELS, NOTES } from './story.ts';
 import type { Timeline } from './timeline.ts';
 
-// Buttons that choose one of several things name it in an attribute, such as data-camera="film".
-type Choice = 'camera' | 'graph' | 'station';
+// Buttons that choose one of several things name it in an attribute, such as data-view="light".
+type Choice = 'view' | 'camera' | 'graph' | 'station';
 const buttons = (choice: Choice) => document.querySelectorAll<HTMLButtonElement>(`button[data-${choice}]`);
 
 function press(choice: Choice, value: string): void {
@@ -23,32 +26,56 @@ export function showPlayer(player: Player): void {
 	byId('pace').textContent = player.pace();
 }
 
+export interface Controls {
+	// What is on screen.
+	name: ViewName;
+	view: View;
+	detector: Detector;
+}
+
 interface Options {
 	canvas: HTMLCanvasElement;
 	event: MergerEvent;
-	light: LightView;
+	views: Views;
 	player: Player;
 	timeline: Timeline;
 	redraw: () => void;
 	fail: (error: Error) => void;
 }
 
-export function createControls({ canvas, event, light, player, timeline, redraw, fail }: Options): void {
-	// Starts with the detector that heard it best.
-	let detector = event.detectors.reduce((a, b) => (a.snr > b.snr ? a : b));
+export function createControls({ canvas, event, views, player, timeline, redraw, fail }: Options): Controls {
+	const { light } = views;
+	const controls: Controls = {
+		name: 'light',
+		view: light,
+		// Starts with the detector that heard it best.
+		detector: event.detectors.reduce((a, b) => (a.snr > b.snr ? a : b)),
+	};
+
+	function open(name: ViewName) {
+		controls.name = name;
+		press('view', name);
+		byId('cameras').hidden = name !== 'light';
+		byId('note').hidden = name === 'light';
+		byId('note').textContent = NOTES[name];
+		canvas.ariaLabel = `${LABELS[name]}. Arrow keys look around, plus and minus move closer or away.`;
+		controls.view = views[name];
+		redraw();
+	}
 
 	function listen(name: Station) {
-		detector = event.detectors.find((one) => one.name === name)!;
+		controls.detector = event.detectors.find((detector) => detector.name === name)!;
 		press('station', name);
 		player.hush();
-		timeline.show(detector);
+		timeline.show(controls.detector);
 	}
 
 	byId('play').onclick = () => player.run(!player.running);
 	byId('hear').onclick = () => {
 		if (player.hearing()) player.hush();
-		else player.hear(detector).catch(fail);
+		else player.hear(controls.detector).catch(fail);
 	};
+	onChoice('view', (name) => open(name as ViewName));
 	onChoice('station', (name) => listen(name as Station));
 	onChoice('graph', (name) => {
 		press('graph', name);
@@ -61,9 +88,12 @@ export function createControls({ canvas, event, light, player, timeline, redraw,
 		redraw();
 	});
 	steer(canvas, () => {
-		if (light.hold()) press('camera', '');
-		return light.camera;
+		const { view } = controls;
+		if (view.hold?.() && view === light) press('camera', '');
+		return view.camera;
 	}, redraw);
 
-	listen(detector.name);
+	listen(controls.detector.name);
+	open('light');
+	return controls;
 }

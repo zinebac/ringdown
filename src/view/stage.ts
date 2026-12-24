@@ -8,6 +8,8 @@ const FRAME_MS = 11;
 const ZOOM = 2;
 
 export interface Frame {
+	// Seconds from the loudest moment.
+	time: number;
 	moment: Moment;
 	// Share of the replay that has passed, from 0 to 1.
 	part: number;
@@ -19,6 +21,8 @@ export interface View {
 	camera: Camera;
 	// The camera to draw with, when it is not simply where the visitor put it.
 	follow?: (moment: Moment, part: number) => Camera;
+	// Gives the camera to the visitor. Says whether a planned move ended.
+	hold?: () => boolean;
 	draw: (frame: Frame) => void;
 }
 
@@ -42,6 +46,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
 	const deep = !!(gl.getExtension('EXT_color_buffer_float') ?? gl.getExtension('EXT_color_buffer_half_float'));
 	const show = createProgram(gl, screen);
 	const picture = gl.createTexture();
+	const depth = gl.createRenderbuffer();
 	const target = gl.createFramebuffer();
 	let scale = 1;
 	let again = () => {};
@@ -61,8 +66,11 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 			gl.texImage2D(gl.TEXTURE_2D, 0, deep ? gl.RGBA16F : gl.SRGB8_ALPHA8, width, height, 0, gl.RGBA, deep ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+			gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
+			gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, width, height);
 			gl.bindFramebuffer(gl.FRAMEBUFFER, target);
 			gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, picture, 0);
+			gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
 			[across, down] = [width, height];
 		}
 		return { width, height };
@@ -86,6 +94,8 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
 			const { eye, look } = place(view.follow?.(frame.moment, frame.part) ?? view.camera);
 			gl.bindFramebuffer(gl.FRAMEBUFFER, target);
 			gl.viewport(0, 0, width, height);
+			gl.clearColor(0.0006, 0.0009, 0.002, 1);
+			gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 			view.draw({
 				...frame,
 				aim(program) {

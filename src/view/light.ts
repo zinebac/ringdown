@@ -16,8 +16,6 @@ const SHOTS = {
 export type CameraName = 'film' | keyof typeof SHOTS;
 
 export interface LightView extends View {
-	// Gives the camera to the visitor. Says whether a planned move ended.
-	hold: () => boolean;
 	film: (name: CameraName) => void;
 }
 
