@@ -1,0 +1,104 @@
+import { place, type Camera } from './camera.ts';
+import { createProgram, type Program } from './program.ts';
+import screen from './screen.glsl?raw';
+
+// Time one frame may take. A slower machine gets a smaller picture instead of a stuttering one.
+const FRAME_MS = 11;
+const ZOOM = 2;
+
+export interface Frame {
+	// Selects a program and hands it the camera.
+	aim: (program: Program) => void;
+}
+
+export interface View {
+	camera: Camera;
+	draw: (frame: Frame) => void;
+}
+
+export interface Stage {
+	gl: WebGL2RenderingContext;
+	// Whether light brighter than white can be stored.
+	deep: boolean;
+	draw: (view: View) => void;
+	// Times a frame and picks the picture size this machine can keep up with.
+	tune: () => void;
+}
+
+function openGraphics(canvas: HTMLCanvasElement): WebGL2RenderingContext {
+	const gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' });
+	if (!gl) throw new Error('This browser cannot draw the black holes: it has no WebGL 2.');
+	return gl;
+}
+
+export function createStage(canvas: HTMLCanvasElement): Stage {
+	const gl = openGraphics(canvas);
+	const deep = !!(gl.getExtension('EXT_color_buffer_float') ?? gl.getExtension('EXT_color_buffer_half_float'));
+	const show = createProgram(gl, screen);
+	const picture = gl.createTexture();
+	const target = gl.createFramebuffer();
+	let scale = 1;
+	let again = () => {};
+	// Size of the picture as it is now.
+	let [across, down] = [0, 0];
+
+	function fit(): { width: number; height: number } {
+		const ratio = Math.min(2, devicePixelRatio);
+		const [w, h] = [Math.round(canvas.clientWidth * ratio), Math.round(canvas.clientHeight * ratio)];
+		const size = Math.min(scale, 1.5 / ratio);
+		const [width, height] = [Math.max(1, Math.round(w * size)), Math.max(1, Math.round(h * size))];
+		gl.activeTexture(gl.TEXTURE0);
+		if (canvas.width !== w || canvas.height !== h) [canvas.width, canvas.height] = [w, h];
+		if (across !== width || down !== height) {
+			gl.bindTexture(gl.TEXTURE_2D, picture);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+			gl.texImage2D(gl.TEXTURE_2D, 0, deep ? gl.RGBA16F : gl.SRGB8_ALPHA8, width, height, 0, gl.RGBA, deep ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+			gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+			gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, picture, 0);
+			[across, down] = [width, height];
+		}
+		return { width, height };
+	}
+
+	const stage: Stage = {
+		gl,
+		deep,
+		tune() {
+			const wait = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+			again();
+			wait();
+			const start = performance.now();
+			again();
+			wait();
+			scale = Math.min(1, Math.max(0.3, scale * Math.sqrt(FRAME_MS / Math.max(1, performance.now() - start))));
+		},
+		draw(view) {
+			again = () => stage.draw(view);
+			const { width, height } = fit();
+			const { eye, look } = place(view.camera);
+			gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+			gl.viewport(0, 0, width, height);
+			view.draw({
+				aim(program) {
+					program.use();
+					gl.uniform2f(program.at('size'), width, height);
+					gl.uniform3fv(program.at('eye'), eye);
+					gl.uniformMatrix3fv(program.at('look'), false, look);
+					gl.uniform1f(program.at('zoom'), ZOOM);
+				},
+			});
+			gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+			gl.viewport(0, 0, canvas.width, canvas.height);
+			show.use();
+			gl.activeTexture(gl.TEXTURE0);
+			gl.bindTexture(gl.TEXTURE_2D, picture);
+			gl.generateMipmap(gl.TEXTURE_2D);
+			gl.uniform1i(show.at('picture'), 0);
+			gl.uniform2f(show.at('size'), canvas.width, canvas.height);
+			gl.drawArrays(gl.TRIANGLES, 0, 3);
+		},
+	};
+	return stage;
+}

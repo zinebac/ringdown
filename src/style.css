@@ -28,8 +28,55 @@ body {
 	overflow: hidden;
 }
 
-header {
+#view {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	touch-action: none;
+	cursor: grab;
+}
+
+#view:active {
+	cursor: grabbing;
+}
+
+header,footer {
+	position: fixed;
+	left: 0;
+	right: 0;
 	padding: clamp(16px,2.4vw,34px);
+	pointer-events: none;
+}
+
+header :is(button),footer :is(button,canvas) {
+	pointer-events: auto;
+}
+
+header {
+	top: 0;
+	display: flex;
+	justify-content: space-between;
+	gap: 24px;
+	padding-bottom: 90px;
+}
+
+/* Shade behind the words, apart so that it can fade. */
+:is(header,footer)::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: radial-gradient(farthest-side at 0 0,rgb(4 6 12/.8),transparent) 0 0/min(100%,640px) 100% no-repeat,linear-gradient(rgb(4 6 12/.8),transparent);
+}
+
+footer {
+	bottom: 0;
+	padding-top: 60px;
+}
+
+footer::before {
+	background: linear-gradient(transparent,rgb(4 6 12/.9) 46%);
 }
 
 h1 {
@@ -43,4 +90,17 @@ h1+p {
 	margin-top: 8px;
 	max-width: 34ch;
 	color: var(--soft);
+}
+
+#story {
+	max-width: 32ch;
+	font-size: clamp(19px,1.9vw,26px);
+	font-weight: 600;
+	line-height: 1.25;
+	letter-spacing: -.012em;
+	text-wrap: balance;
+}
+
+[data-failed] :is(.looks,.deck,#timeline,#metrics) {
+	display: none;
 }
