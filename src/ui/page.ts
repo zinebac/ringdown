@@ -1,6 +1,6 @@
 import { describePage, type Entry } from '../catalog.ts';
 import type { MergerEvent } from '../event.ts';
-import { listMergers } from './chooser.ts';
+import { drawWaves, listMergers } from './chooser.ts';
 import { listFacts } from './facts.ts';
 
 export const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -11,7 +11,7 @@ export function introduce(entry: Entry): void {
 	byId('name').textContent = entry.name;
 	byId('line').textContent = describePage(entry);
 	byId('mergers').innerHTML = listMergers(entry);
-	openPanel('choose');
+	openPanel('choose', () => drawWaves(byId('mergers')));
 	openPanel('data');
 	offerFullScreen();
 }
@@ -21,9 +21,12 @@ export function listData(event: MergerEvent): void {
 	byId<HTMLAnchorElement>('source').href = event.source;
 }
 
-function openPanel(name: string): void {
+function openPanel(name: string, onOpen?: () => void): void {
 	const panel = byId<HTMLDialogElement>(`${name}-panel`);
-	byId(name).onclick = () => panel.showModal();
+	byId(name).onclick = () => {
+		panel.showModal();
+		onOpen?.();
+	};
 	// A click beside the panel closes it.
 	panel.addEventListener('click', ({ target }) => target === panel && panel.close());
 }

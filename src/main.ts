@@ -2,6 +2,7 @@ import '@fontsource-variable/schibsted-grotesk';
 import './style.css';
 import './controls.css';
 import './panels.css';
+import './chooser.css';
 import './phone.css';
 import './opening.css';
 import { chosen } from './catalog.ts';
