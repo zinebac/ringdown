@@ -90,6 +90,24 @@
 	font-size: 15px;
 }
 
+#visits {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 16px;
+	margin-top: 8px;
+	color: var(--soft);
+	font-size: 15px;
+}
+
+#visits button+button {
+	margin-left: 16px;
+}
+
+#visits button {
+	color: var(--text);
+}
+
 #watch {
 	min-height: 50px;
 	padding: 0 26px;
@@ -103,14 +121,14 @@
 	filter: brightness(1.12);
 }
 
-:is(#mute,#skip) {
+:is(#mute,#skip,#visits button,#visits-change) {
 	text-decoration: underline;
 	text-decoration-color: rgb(158 180 214/.5);
 	text-decoration-thickness: 1px;
 	text-underline-offset: 6px;
 }
 
-:is(#mute,#skip):hover {
+:is(#mute,#skip,#visits button,#visits-change):hover {
 	text-decoration-color: currentColor;
 }
 

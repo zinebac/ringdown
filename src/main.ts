@@ -15,6 +15,7 @@ import { createPlayer } from './ui/player.ts';
 import { createQuiet } from './ui/quiet.ts';
 import { tell } from './ui/story.ts';
 import { createTimeline } from './ui/timeline.ts';
+import { askToCount } from './ui/visits.ts';
 import { createStage } from './view/stage.ts';
 import { createViews } from './view/views.ts';
 
@@ -33,6 +34,7 @@ async function start() {
 	const entry = chosen(location.pathname);
 	const arriving = isArrival();
 	introduce(entry);
+	askToCount();
 	if (!arriving) body.dataset.scene = '';
 
 	const event = await loadEvent(entry.name);

@@ -35,7 +35,7 @@ h3 {
 	font-size: 17px;
 }
 
-dialog button {
+dialog form button {
 	padding: 0 8px;
 	margin-right: -8px;
 	color: var(--data);
@@ -50,7 +50,7 @@ dialog p+p {
 	margin-top: 16px;
 }
 
-dialog p a {
+dialog p :is(a,button) {
 	color: var(--data);
 }
 
